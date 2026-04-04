@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity 3</title>
+    <link rel="icon" type="image/x-icon" href="Logo_last.png" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6fb;
+        }
+
+        .main-container {
+            background: rgba(255,255,255,0.97);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .activity-title {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-left: 5px solid #4ecdc4;
+        }
+
+        .question-number {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        /* ── inline fill-in input ── */
+        .blank {
+            display: inline-block;
+            border: none;
+            border: 2px solid #4ecdc4;
+            border-radius: 2%;
+            background: transparent;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            outline: none;
+            padding: 0 4px;
+            transition: border-color 0.3s, background 0.3s;
+            border-radius: 0;
+            min-width: 60px;
+            margin: 5px;
+        }
+        .blank:focus {
+            border-bottom-color: #667eea;
+            background: #f0f4ff;
+        }
+        .blank.correct {
+            border-bottom-color: #27ae60;
+            background: #eafaf1;
+            color: #1a7a45;
+        }
+        .blank.incorrect {
+            border-bottom-color: #e74c3c;
+            background: #fdf2f2;
+            color: #c0392b;
+        }
+
+        /* width variants */
+        .blank.w-sm  { width: 60px;  }
+        .blank.w-md  { width: 100px; }
+        .blank.w-lg  { width: 160px; }
+        .blank.w-xl  { width: 210px; }
+
+        /* ── Static "chip" for pre-filled display values ── */
+        .val-chip {
+            display: inline-block;
+            background: #f0f9ff;
+            border: 2px solid #b2e0f7;
+            border-radius: 6px;
+            padding: 2px 10px;
+            font-weight: 700;
+            color: #1a6fa8;
+            font-size: 1rem;
+            margin: 3px 2px;
+            vertical-align: middle;
+            letter-spacing: 0.01em;
+        }
+
+        /* fraction layout */
+        .frac-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 6px;
+            gap: 2px;
+        }
+        .frac-line {
+            width: 100%;
+            height: 2px;
+            background: #2c3e50;
+        }
+
+        /* sub-section headings inside answers */
+        .sub-heading {
+            font-weight: 700;
+            color: #3d5a80;
+            font-size: 1.05rem;
+            margin: 18px 0 8px;
+        }
+
+        /* label rows */
+        .row-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            line-height: 2.4;
+        }
+
+        /* submit / feedback */
+        .submit-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.35);
+            margin-top: 18px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.45);
+        }
+        .feedback-msg {
+            display: none;
+            margin-top: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 10px;
+        }
+        .feedback-msg.success {
+            background: #eafaf1;
+            color: #1e8449;
+            border: 1px solid #a9dfbf;
+        }
+        .feedback-msg.error {
+            background: #fdf2f2;
+            color: #c0392b;
+            border: 1px solid #f5b7b1;
+        }
+
+        /* marks badge */
+        .marks-badge {
+            float: right;
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .instructions-section {
+            background: linear-gradient(135deg, #EEEEEE 0%, #E8E8E8 100%);
+            padding: 22px 28px;
+            border-radius: 15px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        .instructions-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 14px;
+        }
+        .instructions-list {
+            font-size: 1.05rem;
+            color: #34495e;
+            line-height: 1.9;
+        }
+
+        /* road image */
+        .road-img {
+            display: block;
+            max-width: 420px;
+            width: 100%;
+            margin: 12px 0 18px;
+            border-radius: 10px;
+        }
+
+        /* ── sci-notation display row ── */
+        .sci-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            vertical-align: middle;
+        }
+        .sci-display .coeff {
+            /* the input box for just the coefficient number */
+        }
+        .sci-display .base-exp {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1rem;
+            margin-left: 2px;
+        }
+
+        sup { font-size: 0.75em; }
+
+        @media (max-width: 600px) {
+            .main-container { padding: 16px; }
+            .blank.w-xl { width: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header" style="width:100%; box-shadow:5px 5px 10px rgb(0,0,0); padding-bottom:10px; background:white;">
+    <img src="Logo.png" width="5%" style="float:left; margin-top:22px;" class="img-responsive">
+    <span><img src="header.png" width="30%" class="img-responsive"></span>
+</div>
+
+<div class="container">
+<div class="main-container">
+
+    <!-- Instructions -->
+    <div class="instructions-section">
+        <h3 class="instructions-title">📋 Instructions</h3>
+        <ol class="instructions-list">
+            <li>Fill in the blanks with the correct values.</li>
+            <li>Click <b>Submit</b> to check your answers.</li>
+            <li>Green = correct &nbsp;|&nbsp; Red = incorrect. Try again if needed!</li>
+        </ol>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SHORT ANSWER QUESTION
+    ══════════════════════════════════════════ -->
+    <h1 class="activity-title">Short Answer Question</h1>
+
+    <div class="question-card">
+        <div class="d-flex align-items-start">
+            <span class="question-number">Q1</span>
+            <div class="flex-grow-1">
+                <span class="marks-badge">3 marks</span>
+                <div class="question-text">
+                    A signal sent from a spaceship reached the ground station in 5 minutes.
+                    If the speed of the signal is 3 × 10<sup>8</sup> m/s, calculate the distance of
+                    the spaceship from the ground station.
+                </div>
+
+                <!-- ── Given (speed static, time has input boxes) ── -->
+                <div class="row-label">
+                    <b>Given:</b><br>
+                    Speed &nbsp;= <span class="val-chip">3 × 10<sup>8</sup> m/s</span><br>
+                    Time &nbsp;&nbsp;= <input class="blank w-sm" id="q1_tmin" placeholder=""> min
+                           &nbsp;= <input class="blank w-sm" id="q1_tsec" placeholder=""> sec
+                </div>
+
+                <!-- ── Formula (static display) ── -->
+                <div class="row-label">
+                    <b>Formula:</b><br>
+                    Distance &nbsp;= Speed × Time
+                </div>
+
+                <!-- ── Calculation — input boxes for the two numbers only ── -->
+                <div class="row-label">
+                    <b>Calculation:</b><br>
+                    Distance &nbsp;=&nbsp;
+                    <!-- coefficient input for 3×10^8 -->
+                    <input class="blank w-sm" id="q1_c_coeff" placeholder="">
+                    &nbsp;× 10<sup>8</sup>
+                    &nbsp;×&nbsp;
+                    <!-- time input for 300 -->
+                    <input class="blank w-sm" id="q1_c_time" placeholder="">
+                </div>
+
+                <!-- ── Final Answer — input box for leading coefficient (9) only ── -->
+                <div class="row-label">
+                    <b>Final Answer</b> &nbsp;=&nbsp;
+                    <input class="blank w-sm" id="q1_ans_coeff" placeholder="">
+                    &nbsp;× 10<sup>10</sup> m
+                </div>
+
+                <button class="submit-btn" onclick="checkQ1()">Submit</button>
+                <div class="feedback-msg" id="q1_fb"></div>
+            </div>
+        </div>
+    </div><!-- end Q1 -->
+
+
+    <!-- ══════════════════════════════════════════
+         LONG ANSWER QUESTION
+    ══════════════════════════════════════════ -->
+    <h1 class="activity-title">Long Answer Question</h1>
+
+    <div class="question-card">
+        <div class="d-flex align-items-start">
+            <span class="question-number">Q2</span>
+            <div class="flex-grow-1">
+                <span class="marks-badge">5 marks</span>
+                <div class="question-text">
+                    Joseph jogs from one end A to the other end B of a straight 300 m road in
+                    2 minutes 30 seconds. He then turns around and jogs 100 m back to point C
+                    in another 1 minute. Calculate Joseph's average speed and average velocity:
+                    <br><b>a.</b> From A to B &nbsp;&nbsp; <b>b.</b> From A to C
+                    <br><small style="color:#888;">(Answer up to 2 decimal places)</small>
+                </div>
+
+                <img src="./1.png" alt="A to B diagram" class="road-img">
+
+                <!-- ── Part a ── -->
+                <div class="sub-heading">a. From A to B</div>
+
+                <div class="row-label">
+                    <b>Given:</b><br>
+                    Distance travelled &nbsp;=&nbsp; <input class="blank w-sm" id="q2a_dist" > m<br>
+                    Displacement &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp; <input class="blank w-sm" id="q2a_disp" > m<br>
+                    Time taken &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2a_tmin" placeholder=""> min
+                        <input class="blank w-sm" id="q2a_tsec" placeholder=""> sec
+                        &nbsp;=&nbsp; <input class="blank w-sm" id="q2a_tsect" > sec
+                </div>
+
+                <div class="row-label">
+                    <b>Formula:</b><br>
+                    Average speed &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-lg" id="q2a_fs_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-lg" id="q2a_fs_d" >
+                        </span><br>
+                    Average velocity =&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-lg" id="q2a_fv_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-lg" id="q2a_fv_d" >
+                        </span>
+                </div>
+
+                <div class="row-label">
+                    <b>Calculation:</b><br>
+                    Average speed &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-sm" id="q2a_cs_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-sm" id="q2a_cs_d" >
+                        </span><br>
+                    Average velocity =&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-sm" id="q2a_cv_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-sm" id="q2a_cv_d" >
+                        </span>
+                </div>
+
+                <div class="row-label">
+                    <b>Final Answer:</b><br>
+                    Average speed &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp; <input class="blank w-sm" id="q2a_as" > m/s<br>
+                    Average velocity =&nbsp; <input class="blank w-sm" id="q2a_av" > m/s
+                </div>
+
+                <!-- ── Part b ── -->
+                <div class="sub-heading">b. From A to C</div>
+
+                <div class="row-label">
+                    <b>Given:</b><br>
+                    Distance travelled &nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2b_d1" >
+                        &nbsp;+&nbsp;
+                        <input class="blank w-sm" id="q2b_d2" >
+                        &nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2b_dist" > m<br>
+                    Displacement &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2b_dp1" >
+                        &nbsp;−&nbsp;
+                        <input class="blank w-sm" id="q2b_dp2" >
+                        &nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2b_disp" > m<br>
+                    Time taken &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2b_tmin" placeholder="__"> min
+                        <input class="blank w-sm" id="q2b_tsec" placeholder="__"> sec
+                        &nbsp;=&nbsp;
+                        <input class="blank w-sm" id="q2b_tsect" > sec
+                </div>
+
+                <div class="row-label">
+                    <b>Formula:</b><br>
+                    Average speed &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-lg" id="q2b_fs_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-lg" id="q2b_fs_d" >
+                        </span><br>
+                    Average velocity =&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-lg" id="q2b_fv_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-lg" id="q2b_fv_d" >
+                        </span>
+                </div>
+
+                <div class="row-label">
+                    <b>Calculation:</b><br>
+                    Average speed &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-sm" id="q2b_cs_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-sm" id="q2b_cs_d" >
+                        </span><br>
+                    Average velocity =&nbsp;
+                        <span class="frac-wrap">
+                            <input class="blank w-sm" id="q2b_cv_n" >
+                            <div class="frac-line"></div>
+                            <input class="blank w-sm" id="q2b_cv_d" >
+                        </span>
+                </div>
+
+                <div class="row-label">
+                    <b>Final Answer:</b><br>
+                    Average speed &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp; <input class="blank w-sm" id="q2b_as" > m/s<br>
+                    Average velocity =&nbsp; <input class="blank w-sm" id="q2b_av" > m/s
+                </div>
+
+                <button class="submit-btn" onclick="checkQ2()">Submit</button>
+                <div class="feedback-msg" id="q2_fb"></div>
+
+            </div>
+        </div>
+    </div><!-- end Q2 -->
+
+</div><!-- main-container -->
+</div><!-- container -->
+
+<audio id="points-sound" src="./assets/points.mp3"></audio>
+<audio id="fail" src="./assets/fail.mp3"></audio>
+
+<script>
+/* ─────────────────────────────────────────
+   Helpers
+───────────────────────────────────────── */
+function norm(v) {
+    return v.trim().toLowerCase().replace(/\s+/g, '');
+}
+
+function check(id, accepted) {
+    const el = document.getElementById(id);
+    if (!el) return true;
+    const val = norm(el.value);
+    const list = Array.isArray(accepted) ? accepted.map(norm) : [norm(accepted)];
+    const ok = list.includes(val);
+    el.classList.remove('correct', 'incorrect');
+    el.classList.add(ok ? 'correct' : 'incorrect');
+    if (ok) el.disabled = true;
+    return ok;
+}
+
+function showFeedback(fbId, allCorrect) {
+    const fb = document.getElementById(fbId);
+    fb.style.display = 'block';
+    if (allCorrect) {
+        fb.className = 'feedback-msg success';
+        fb.innerHTML = '✅ All correct! Great job!';
+        try { const s = document.getElementById('points-sound'); s.currentTime=0; s.play(); } catch(e){}
+    } else {
+        fb.className = 'feedback-msg error';
+        fb.innerHTML = '❌ Some answers are incorrect. Check the red fields and try again.';
+        try { const s = document.getElementById('fail'); s.currentTime=0; s.play(); } catch(e){}
+    }
+}
+
+/* ─────────────────────────────────────────
+   Q1  — Spaceship signal distance
+   Student fills:
+     Calculation : coefficient (3) and time (300)
+     Final Answer: coefficient (9)
+───────────────────────────────────────── */
+function checkQ1() {
+    let all = true;
+
+    // Given row: time inputs
+    all &= check('q1_tmin', ['5']);
+    all &= check('q1_tsec', ['300']);
+
+    // Calculation row: Distance = [3] × 10^8 × [300]
+    all &= check('q1_c_coeff', ['3']);
+    all &= check('q1_c_time',  ['300']);
+
+    // Final Answer row: [9] × 10^10 m
+    all &= check('q1_ans_coeff', ['9']);
+
+    showFeedback('q1_fb', all);
+}
+
+/* ─────────────────────────────────────────
+   Q2  — Joseph jogs A→B→C
+───────────────────────────────────────── */
+function checkQ2() {
+    let all = true;
+
+    /* --- Part a --- */
+    all &= check('q2a_dist',  ['300']);
+    all &= check('q2a_disp',  ['300']);
+    all &= check('q2a_tmin',  ['2']);
+    all &= check('q2a_tsec',  ['30']);
+    all &= check('q2a_tsect', ['150']);
+
+    const distWords = ['totaldistance','distance','d'];
+    const dispWords = ['totaldisplacement','displacement','s','disp'];
+    const timeWords = ['totaltime','time','t'];
+
+    all &= check('q2a_fs_n',  distWords);
+    all &= check('q2a_fs_d',  timeWords);
+    all &= check('q2a_fv_n',  dispWords);
+    all &= check('q2a_fv_d',  timeWords);
+
+    all &= check('q2a_cs_n',  ['300']);
+    all &= check('q2a_cs_d',  ['150']);
+    all &= check('q2a_cv_n',  ['300']);
+    all &= check('q2a_cv_d',  ['150']);
+
+    all &= check('q2a_as',    ['2','2.00']);
+    all &= check('q2a_av',    ['2','2.00']);
+
+    /* --- Part b --- */
+    all &= check('q2b_d1',    ['300']);
+    all &= check('q2b_d2',    ['100']);
+    all &= check('q2b_dist',  ['400']);
+    all &= check('q2b_dp1',   ['300']);
+    all &= check('q2b_dp2',   ['100']);
+    all &= check('q2b_disp',  ['200']);
+    all &= check('q2b_tmin',  ['3']);
+    all &= check('q2b_tsec',  ['30']);
+    all &= check('q2b_tsect', ['210']);
+
+    all &= check('q2b_fs_n',  distWords);
+    all &= check('q2b_fs_d',  timeWords);
+    all &= check('q2b_fv_n',  dispWords);
+    all &= check('q2b_fv_d',  timeWords);
+
+    all &= check('q2b_cs_n',  ['400']);
+    all &= check('q2b_cs_d',  ['210']);
+    all &= check('q2b_cv_n',  ['200']);
+    all &= check('q2b_cv_d',  ['210']);
+
+    all &= check('q2b_as',    ['1.90','1.9']);
+    all &= check('q2b_av',    ['0.95','0.952','.95']);
+
+    showFeedback('q2_fb', all);
+}
+</script>
+</body>
+</html>
